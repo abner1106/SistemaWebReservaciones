@@ -1,0 +1,22 @@
+# SaitBarber · public/.htaccess
+
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /SaitBarber/public/
+
+    # Si el archivo o carpeta existen (css, js, img), servirlo tal cual
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Todo lo demás → index.php (el front controller)
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Bloquear archivos sensibles por si acaso
+<FilesMatch "\.(env|sql|ini|log|md)$">
+    Require all denied
+</FilesMatch>
