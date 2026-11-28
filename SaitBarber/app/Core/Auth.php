@@ -41,7 +41,18 @@ final class Auth
 
     public static function check(): bool
     {
-        return isset($_SESSION['user_id']);
+        if (!isset($_SESSION['user_id'])) {
+            return false;
+        }
+
+        $stmt = Database::pdo()->prepare('SELECT activo FROM usuarios WHERE id = ?');
+        $stmt->execute([$_SESSION['user_id']]);
+        if ((int) $stmt->fetchColumn() !== 1) {
+            self::logout();
+            return false;
+        }
+
+        return true;
     }
 
     public static function rol(): ?string

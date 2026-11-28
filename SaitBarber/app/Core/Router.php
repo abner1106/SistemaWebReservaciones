@@ -100,14 +100,17 @@ final class Router
     private function notFound(): void
     {
         http_response_code(404);
-        echo '<h1>404 · Página no encontrada</h1>';
+        View::render('errors.404', ['titulo' => '404 · Página no encontrada']);
     }
 
     private function error(string $msg): void
     {
         http_response_code(500);
-        echo APP_ENV === 'local'
-            ? '<h1>Error</h1><p>' . htmlspecialchars($msg) . '</p>'
-            : '<h1>Error interno</h1>';
+        View::render('errors.500', [
+            'titulo' => '500 · Error interno',
+            'mensaje' => APP_ENV === 'local'
+                ? $msg
+                : 'Ocurrió un error inesperado. Inténtalo de nuevo más tarde.',
+        ]);
     }
 }

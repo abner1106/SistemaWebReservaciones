@@ -7,6 +7,7 @@ use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Csrf;
 use App\Models\Cita;
+use DateTimeImmutable;
 
 final class CitaController extends Controller
 {
@@ -37,8 +38,13 @@ final class CitaController extends Controller
         $estado = $_POST['estado'] ?? '';
         $estadosPermitidos = ['confirmada', 'rechazada', 'cancelada', 'completada'];
 
-        if (in_array($estado, $estadosPermitidos, true)) {
-            Cita::actualizarEstado($citaId, $estado, (int) $_SESSION['barbero_id']);
+        if (\in_array($estado, $estadosPermitidos, true)) {
+            Cita::actualizarEstado(
+                $citaId,
+                $estado,
+                (int) $_SESSION['barbero_id'],
+                (int) $_SESSION['user_id']
+            );
         }
 
         $this->redirect('/citas');
@@ -68,6 +74,26 @@ final class CitaController extends Controller
         $fecha = $_POST['fecha'] ?? '';
         $inicio = $_POST['hora_inicio'] ?? '';
         $fin = $_POST['hora_fin'] ?? '';
+
+        $fechaValida = \is_string($fecha) ? DateTimeImmutable::createFromFormat('!Y-m-d', $fecha) : false;
+        $errorFecha = DateTimeImmutable::getLastErrors();
+        $inicioValido = \is_string($inicio) ? DateTimeImmutable::createFromFormat('!H:i', $inicio) : false;
+        $errorHoraInicio = DateTimeImmutable::getLastErrors();
+        $finValido = \is_string($fin) ? DateTimeImmutable::createFromFormat('!H:i', $fin) : false;
+        $errorHoraFin = DateTimeImmutable::getLastErrors();
+        if (!$fechaValida || !$inicioValido || !$finValido
+            || ($errorFecha !== false && ($errorFecha['warning'] || $errorFecha['error']))
+            || ($errorHoraInicio !== false && ($errorHoraInicio['warning'] || $errorHoraInicio['error']))
+            || ($errorHoraFin !== false && ($errorHoraFin['warning'] || $errorHoraFin['error']))
+            || $fechaValida->format('Y-m-d') !== $fecha
+            || $inicioValido->format('H:i') !== $inicio
+            || $finValido->format('H:i') !== $fin
+            || $fecha < date('Y-m-d')
+            || $inicio >= $fin
+        ) {
+            $_SESSION['flash_error'] = 'La fecha o las horas no son válidas.';
+            $this->redirect('/citas/reprogramar/' . $citaId);
+        }
 
         if (Cita::reprogramar($citaId, (int) $_SESSION['barbero_id'], $fecha, $inicio, $fin)) {
             $_SESSION['flash_success'] = 'Cita reprogramada correctamente.';

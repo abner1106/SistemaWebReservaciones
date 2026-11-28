@@ -13,4 +13,14 @@ final class Barbero
         $stmt->execute([$usuarioId]);
         return $stmt->fetch() ?: null;
     }
+
+    public static function obtenerActivos(): array
+    {
+        $sql = "SELECT b.id, b.especialidad, u.nombre_completo
+                FROM barberos b
+                JOIN usuarios u ON u.id = b.usuario_id
+                WHERE b.activo = 1 AND u.activo = 1
+                ORDER BY u.nombre_completo";
+        return Database::pdo()->query($sql)->fetchAll();
+    }
 }

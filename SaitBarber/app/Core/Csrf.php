@@ -17,7 +17,8 @@ final class Csrf
     {
         if (!$token || $token !== ($_SESSION['csrf_token'] ?? '')) {
             http_response_code(403);
-            exit('Error de seguridad CSRF. Recarga la página e intenta de nuevo.');
+            View::render('errors.403', ['titulo' => '403 · Acceso prohibido']);
+            exit;
         }
     }
 }
