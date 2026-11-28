@@ -5,15 +5,21 @@ namespace App\Core;
 
 final class View
 {
-    public static function render(string $view, array $data = []): void
+    public static function render(string $vista, array $datos = []): void
     {
-        $viewFile = dirname(__DIR__) . '/Views/' . str_replace('.', '/', $view) . '.php';
-        if (!is_file($viewFile)) {
+        $archivo = VIEW_PATH . '/' . str_replace('.', '/', $vista) . '.php';
+
+        if (!is_file($archivo)) {
             http_response_code(500);
-            exit('La vista solicitada no existe: ' . htmlspecialchars($view, ENT_QUOTES, 'UTF-8'));
+            echo 'Vista no encontrada: ' . htmlspecialchars($vista);
+            return;
         }
 
-        extract($data, EXTR_SKIP);
-        require $viewFile;
+        // Hacer disponibles los datos como variables en la vista
+        extract($datos, EXTR_SKIP);
+
+        require VIEW_PATH . '/layouts/header.php';
+        require $archivo;
+        require VIEW_PATH . '/layouts/footer.php';
     }
 }

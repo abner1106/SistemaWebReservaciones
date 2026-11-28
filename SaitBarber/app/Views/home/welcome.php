@@ -1,13 +1,20 @@
-<?php require dirname(__DIR__) . '/layouts/header.php'; ?>
+<?php
+/** @var string $estadoBd */
+/** @var string $appName */
+?>
+<section class="hero">
+    <img src="<?= APP_URL ?>/assets/img/logoB.png" alt="<?= htmlspecialchars($appName) ?>" class="hero-logo">
+    <h1><?= htmlspecialchars($appName) ?></h1>
+    <p class="lead">Sistema de reservaciones para barbería.</p>
 
-<main class="welcome">
-    <section class="welcome__card">
-        <?php if (is_file(dirname(__DIR__, 3) . '/public/assets/img/logoB.png')): ?>
-            <img class="welcome__logo" src="<?= APP_URL ?>/assets/img/logoB.png" alt="SaitBarber">
-        <?php endif; ?>
-        <h1>SaitBarber</h1>
-        <p>Configuracion inicial completada.</p>
-    </section>
-</main>
+    <?php if ($estadoBd === 'ok'): ?>
+        <p class="badge badge-ok">✅ Conexión a MariaDB correcta</p>
+    <?php else: ?>
+        <p class="badge badge-error">⚠️ No se pudo conectar a la base de datos</p>
+    <?php endif; ?>
 
-<?php require dirname(__DIR__) . '/layouts/footer.php'; ?>
+    <div class="acciones">
+        <a class="btn btn-primary" href="<?= APP_URL ?>/login">Iniciar sesión</a>
+        <a class="btn btn-secondary" href="<?= APP_URL ?>/register">Crear cuenta</a>
+    </div>
+</section>

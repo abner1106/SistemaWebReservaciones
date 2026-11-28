@@ -5,7 +5,7 @@ DirectoryIndex index.php
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /SaitBarber/public/
+    RewriteBase /BarberWebSWEB/SistemaWebReservaciones/SaitBarber/public/
 
     # Si el archivo o carpeta existen (css, js, img), servirlo tal cual
     RewriteCond %{REQUEST_FILENAME} -f [OR]
